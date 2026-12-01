@@ -187,7 +187,7 @@ void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32
   //----------------//
  // Drawing Shapes //
 //================//
-void draw_triangle(triangle_t& triangle, int32_t r, uint32_t color, bool verts){
+void draw_triangle(triangle_t& triangle, int32_t r, uint32_t color, bool verts,int32_t verts_r){
     draw_line(triangle.points[0].x,
               triangle.points[0].y,
               triangle.points[1].x,
@@ -204,21 +204,21 @@ void draw_triangle(triangle_t& triangle, int32_t r, uint32_t color, bool verts){
               triangle.points[0].y, r,color);
                 
     if(verts){
-        draw_pixel(triangle.points[0].x ,triangle.points[0].y, 5, color);
-        draw_pixel(triangle.points[1].x ,triangle.points[1].y, 5, color);
-        draw_pixel(triangle.points[2].x ,triangle.points[2].y, 5, color); 
+        draw_pixel(triangle.points[0].x ,triangle.points[0].y, verts_r, color);
+        draw_pixel(triangle.points[1].x ,triangle.points[1].y, verts_r, color);
+        draw_pixel(triangle.points[2].x ,triangle.points[2].y, verts_r, color); 
     }
 }
 
-void draw_triangle(int x0, int y0, int x1, int y1, int x2, int y2, int32_t r, uint32_t color, bool verts){
+void draw_triangle(int x0, int y0, int x1, int y1, int x2, int y2, int32_t r, uint32_t color, bool verts, int32_t verts_r){
     draw_line(x0,y0,x1,y1,r,color);
     draw_line(x1,y1,x2,y2,r,color);
     draw_line(x2,y2,x0,y0,r,color);
 
     if(verts){
-        draw_pixel(x0 ,y0, 5, color);
-        draw_pixel(x1 ,y1, 5, color);
-        draw_pixel(x2 ,y2, 5, color);
+        draw_pixel(x0 ,y0, verts_r, color);
+        draw_pixel(x1 ,y1, verts_r, color);
+        draw_pixel(x2 ,y2, verts_r, color);
     }
 }
 

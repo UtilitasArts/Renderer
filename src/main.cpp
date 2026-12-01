@@ -16,11 +16,12 @@
 //==================//
 Timer::TimeStepManager time_manager;
 std::vector<triangle_t> triangles_to_render;
+float angle = 0;
 
   //--------//
  // Camera //
 //========//
-vec3_t camera_position = {0,0,-3};
+vec3_t camera_position = {0,0,0};
 vec3_t cube_rotation   = {0,0,0};
 
 float  fov_factor      = 640.f;
@@ -36,7 +37,7 @@ void Setup(void) {
     
     load_obj_file_data("RubberToyTriangulated");
 
-    time_manager.Start();   
+    time_manager.Start();       
 }
 
   //--------//
@@ -66,8 +67,7 @@ vec2_t Project(vec3_t point ){
     .y= fov_factor * point.y / point.z
     };
 
-    // projected_point.y *= -1;
-    
+
     return projected_point;
 }
 
@@ -76,12 +76,11 @@ vec2_t Project(vec3_t point ){
 //========//
 void Update(void) {
     using namespace std::numbers; 
-
     triangles_to_render.resize(0);   
 
     // cube_rotation.x += (2*pi) / 10.0  * time_manager.fixed_dt;  
     mesh.rotation.y += (2*pi) / 10.0   * time_manager.fixed_dt; 
-    mesh.rotation.z += (2*pi) / 5.0   * time_manager.fixed_dt; 
+    // mesh.rotation.z += (2*pi) / 5.0   * time_manager.fixed_dt; 
 
       //--------------------------------------//
      // Loop over all the faces or our mesh  // 
@@ -93,26 +92,49 @@ void Update(void) {
          // Each face has vertex id's, We use those Id's to grab the vertex data // 
         //======================================================================// 
         vec3_t face_vertices[3];
-        face_vertices[1] = mesh.vertices[cube_face.b -1];
         face_vertices[0] = mesh.vertices[cube_face.a -1];
+        face_vertices[1] = mesh.vertices[cube_face.b -1];
         face_vertices[2] = mesh.vertices[cube_face.c -1];
 
-        triangle_t projected_triangle;
-          //-------------------------------------------------------------------//
-         // Loop over all the vertices of our face and transform & project it // 
-        //===================================================================//         
+        triangle_t projected_triangle;  
+        vec3_t  transformed_vertices[3];  
+
         for (int32_t j = 0; j < 3; j++){
               //--------------------//
              // Transform Vertices // 
             //====================// 
             vec3_t transformed_vertex = face_vertices[j];
-            transformed_vertex    = vec3_rotate(transformed_vertex,mesh.rotation);
-            transformed_vertex.z -= camera_position.z;
-            
+            transformed_vertex        = vec_rotate(transformed_vertex,mesh.rotation);
+            transformed_vertex.z     += 3;            
+            transformed_vertices[j]   = transformed_vertex;
+        }   
+
+          //------------------//
+         // Backface Culling // 
+        //==================//
+        vec3_t vector_a   = transformed_vertices[0];
+        vec3_t vector_b   = transformed_vertices[1];
+        vec3_t vector_c   = transformed_vertices[2];
+
+        vec3_t vector_ab  = vector_b - vector_a;
+        vec3_t vector_ac  = vector_c - vector_a;
+
+        vec3_t normal     = cross(vector_ab,vector_ac);
+        vec3_t camera_ray = camera_position - vector_a;  
+
+        float dot_normal_camera = dot(camera_ray,normal);
+        if(dot_normal_camera < 0) {
+            continue;
+        } 
+
+          //-------------------------------------------------------------------------------//
+         // Loop over all the transformed vertices of our face and transform & project it // 
+        //===============================================================================//  
+        for (int32_t j = 0; j < 3; j++){               
               //------------------//
              // Project Vertices // 
             //==================//
-            vec2_t projected_point = Project(transformed_vertex);   
+            vec2_t projected_point = Project(transformed_vertices[j]);   
 
               //-----------------------------------------------//
              // Translate Projected Vertices To Center Screen // 
@@ -138,7 +160,7 @@ void Render(void) {
    for(int i = 0; i < triangles_to_render.size(); i++) {
         triangle_t triangle = triangles_to_render[i];
         uint32_t color = col_select(255,255,0,255);         
-        draw_triangle(triangle, 1, color);
+        draw_triangle(triangle, 1, color,true, 2);
    }  
 
     render_frame_buffer();  
