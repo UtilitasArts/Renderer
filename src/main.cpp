@@ -36,7 +36,6 @@ void Setup(void) {
     frame_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,window_width,window_height);
     
     load_obj_file_data("RubberToyTriangulated");
-
     time_manager.Start();       
 }
 
@@ -105,36 +104,15 @@ void Update(void) {
             //====================// 
             vec3_t transformed_vertex = face_vertices[j];
             transformed_vertex        = vec_rotate(transformed_vertex,mesh.rotation);
-            transformed_vertex.z     += 3;            
-            transformed_vertices[j]   = transformed_vertex;
-        }   
-
-          //------------------//
-         // Backface Culling // 
-        //==================//
-        vec3_t vector_a   = transformed_vertices[0];
-        vec3_t vector_b   = transformed_vertices[1];
-        vec3_t vector_c   = transformed_vertices[2];
-
-        vec3_t vector_ab  = vector_b - vector_a;
-        vec3_t vector_ac  = vector_c - vector_a;
-
-        vec3_t normal     = cross(vector_ab,vector_ac);
-        vec3_t camera_ray = camera_position - vector_a;  
-
-        float dot_normal_camera = dot(camera_ray,normal);
-        if(dot_normal_camera < 0) {
-            continue;
-        } 
+            transformed_vertex.z     += 3;     
 
           //-------------------------------------------------------------------------------//
          // Loop over all the transformed vertices of our face and transform & project it // 
-        //===============================================================================//  
-        for (int32_t j = 0; j < 3; j++){               
+        //===============================================================================//             
               //------------------//
              // Project Vertices // 
             //==================//
-            vec2_t projected_point = Project(transformed_vertices[j]);   
+            vec2_t projected_point = Project(transformed_vertex);  
 
               //-----------------------------------------------//
              // Translate Projected Vertices To Center Screen // 
@@ -143,7 +121,26 @@ void Update(void) {
             projected_point.y  += window_height/2;
             
             projected_triangle.points[j] = projected_point;            
-        }
+        }             
+
+          //------------------//
+         // Backface Culling // 
+        //==================//
+        vec3_t vector_a   = from_vec2(projected_triangle.points[0]);
+        vec3_t vector_b   = from_vec2(projected_triangle.points[1]);
+        vec3_t vector_c   = from_vec2(projected_triangle.points[2]);
+
+        vec3_t vector_ab  = vector_b - vector_a;
+        vec3_t vector_ac  = vector_c - vector_a;
+
+        vec3_t normal     = cross(vector_ab,vector_ac);
+  
+        // vec3_t camera_ray = camera_position - vector_a;  
+        // float dot_normal_camera = dot(camera_ray,normal);
+
+        if(normal.z > 0) {
+            continue;
+        } 
 
         triangles_to_render.push_back(projected_triangle);    
     }  

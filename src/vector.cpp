@@ -35,6 +35,11 @@ vec3_t vec_rotate(vec3_t v, Axis axis, float angle){
     return rotated_vector;
 }
 
+vec3_t from_vec2(vec2_t v) {
+    vec3_t result = {v.x,v.y,0};
+    return result;
+}
+
 vec3_t vec_rotate(vec3_t v,vec3_t angles){
     vec3_t rotated_vector{0,0,0};
     rotated_vector = vec_rotate(v             ,X_AXIS,angles.x);
@@ -118,9 +123,19 @@ vec3_t vec_div(vec3_t a, float factor){
     return result;
 }
 
+vec3_t normalize(vec3_t v){
+    vec3_t result = v / (v.x*v.x + v.y*v.y + v.z*v.z);
+    return result;
+}
+
 vec2_t vec_div(vec2_t a, float factor)
 {
     vec2_t result = {a.x / factor, a.y / factor };
+    return result;
+}
+
+vec2_t normalize(vec2_t v){
+    vec2_t result = v / (v.x*v.x + v.y*v.y);
     return result;
 }
 
@@ -130,6 +145,8 @@ void vec_print(vec3_t v){
 void vec_print(vec2_t v){
     printf("vec2_t = %f, %f, \n", v.x, v.y);
 }
+
+
 
 
   //--------------------//
