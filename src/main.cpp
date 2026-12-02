@@ -130,10 +130,13 @@ void Update(void) {
         vec3_t vector_b   = from_vec2(projected_triangle.points[1]);
         vec3_t vector_c   = from_vec2(projected_triangle.points[2]);
 
-        vec3_t vector_ab  = vector_b - vector_a;
+        vec3_t vector_ab  = vector_b - vector_a;        
         vec3_t vector_ac  = vector_c - vector_a;
+        normalize(&vector_ab);
+        normalize(&vector_ac);
 
-        vec3_t normal     = cross(vector_ab,vector_ac);
+        vec3_t normal     = cross(vector_ab,vector_ac);        
+        normalize(&normal);
   
         // vec3_t camera_ray = camera_position - vector_a;  
         // float dot_normal_camera = dot(camera_ray,normal);

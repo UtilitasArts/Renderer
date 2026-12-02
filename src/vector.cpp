@@ -122,31 +122,29 @@ vec3_t vec_div(vec3_t a, float factor){
     vec3_t result = {a.x / factor, a.y / factor , a.z / factor};
     return result;
 }
-
-vec3_t normalize(vec3_t v){
-    vec3_t result = v / (v.x*v.x + v.y*v.y + v.z*v.z);
-    return result;
-}
-
-vec2_t vec_div(vec2_t a, float factor)
-{
+vec2_t vec_div(vec2_t a, float factor){
     vec2_t result = {a.x / factor, a.y / factor };
     return result;
 }
 
-vec2_t normalize(vec2_t v){
-    vec2_t result = v / (v.x*v.x + v.y*v.y);
-    return result;
+void normalize(vec3_t* v) {
+    float length = sqrt(v->x*v->x + v->y*v->y + v->z*v->z);
+    v->x /= length;
+    v->y /= length;
+    v->z /= length;
+}
+void normalize(vec2_t* v) {
+    float length = sqrt(v->x*v->x + v->y*v->y);
+    v->x /= length;
+    v->y /= length;
 }
 
-void vec_print(vec3_t v){
+void vec_print(vec3_t v) {
     printf("vec3_t = %f, %f, %f \n", v.x, v.y, v.z);
 }
-void vec_print(vec2_t v){
+void vec_print(vec2_t v) {
     printf("vec2_t = %f, %f, \n", v.x, v.y);
 }
-
-
 
 
   //--------------------//
@@ -170,10 +168,16 @@ vec3_t operator*(float b, vec3_t a)
 {
     return vec_mul(a,b);
 }
-vec3_t operator/ (vec3_t a, float b){
+vec3_t operator/(vec3_t a, float b){
     return vec_div(a,b);
 }
-vec3_t operator/ (float b, vec3_t a){
+vec3_t operator/(float b, vec3_t a){
+    return vec_div(a,b);
+}
+vec3_t operator/=(vec3_t a, float b){
+    return vec_div(a,b);
+}
+vec3_t operator/=(float b, vec3_t a){
     return vec_div(a,b);
 }
 
@@ -181,22 +185,28 @@ vec3_t operator/ (float b, vec3_t a){
  // vec2_t Overloads   //
 //====================//
 
-vec2_t operator+ (vec2_t a, vec2_t b){
+vec2_t operator+(vec2_t a, vec2_t b){
     return vec_add(a,b);
 }
-vec2_t operator- (vec2_t a, vec2_t b){
+vec2_t operator-(vec2_t a, vec2_t b){
     return vec_sub(a,b);
 }
-vec2_t operator* (vec2_t a, float b){
+vec2_t operator*(vec2_t a, float b){
     return vec_mul(a,b);
 }
-vec2_t operator* (float b, vec2_t a){
+vec2_t operator*(float b, vec2_t a){
     return vec_mul(a,b);
 }
-vec2_t operator/ (vec2_t a, float b){
+vec2_t operator/(vec2_t a, float b){
     return vec_div(a,b);
 }
-vec2_t operator/ (float b, vec2_t a){
+vec2_t operator/(float b, vec2_t a){
+    return vec_div(a,b);
+}
+vec2_t operator/=(vec2_t a, float b){
+    return vec_div(a,b);
+}
+vec2_t operator/=(float b, vec2_t a){
     return vec_div(a,b);
 }
 
