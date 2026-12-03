@@ -14,7 +14,10 @@ static constexpr uint64_t NanoSecond    = 1'000'000'000;
     };
 
     class TimeStepManager{
-        public:   
+        public: 
+            TimeStepManager(uint64_t FramePerSeconds) :
+            FPS{FramePerSeconds}  {}
+            
             void   MeasureTimeStep();
             bool   IncTimeStep();
             bool   CapTimeStep(); 
@@ -32,10 +35,10 @@ static constexpr uint64_t NanoSecond    = 1'000'000'000;
             uint64_t FrameTime   = 0;
             double   Alpha       = 0; 
         
-            static constexpr uint64_t FPS           = 60;            
-            static constexpr uint64_t TimeStep      = NanoSecond/FPS;  
-            static constexpr uint64_t MaxFrameTime  = TimeStep * 25;
-            static constexpr double   fixed_dt      = 1.0/(double)FPS;
+            uint64_t FPS           = 60;            
+            uint64_t TimeStep      = NanoSecond/FPS;  
+            uint64_t MaxFrameTime  = TimeStep * 25;
+            double   fixed_dt      = 1.0/(double)FPS;
     };
 
 

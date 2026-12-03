@@ -14,8 +14,8 @@
   //------------------//
  // Global Variables //
 //==================//
-Timer::TimeStepManager time_manager;
-Timer::TimeStepManager render_manager;
+Timer::TimeStepManager time_manager{60};
+Timer::TimeStepManager render_manager{30};
 std::vector<triangle_t> triangles_to_render;
 float angle = 0;
 
@@ -39,6 +39,9 @@ void Setup(void) {
     load_obj_file_data("RubberToyTriangulated");
     time_manager.Start();    
     render_manager.Start();   
+
+    std::cout << time_manager.FPS;
+    std::cout << render_manager.FPS;
 }
 
   //--------//
