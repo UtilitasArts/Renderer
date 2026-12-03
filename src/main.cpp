@@ -15,6 +15,7 @@
  // Global Variables //
 //==================//
 Timer::TimeStepManager time_manager;
+Timer::TimeStepManager render_manager;
 std::vector<triangle_t> triangles_to_render;
 float angle = 0;
 
@@ -36,7 +37,8 @@ void Setup(void) {
     frame_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,window_width,window_height);
     
     load_obj_file_data("RubberToyTriangulated");
-    time_manager.Start();       
+    time_manager.Start();    
+    render_manager.Start();   
 }
 
   //--------//
@@ -126,24 +128,24 @@ void Update(void) {
           //------------------//
          // Backface Culling // 
         //==================//
-        vec3_t vector_a   = from_vec2(projected_triangle.points[0]);
-        vec3_t vector_b   = from_vec2(projected_triangle.points[1]);
-        vec3_t vector_c   = from_vec2(projected_triangle.points[2]);
+        // vec3_t vector_a   = from_vec2(projected_triangle.points[0]);
+        // vec3_t vector_b   = from_vec2(projected_triangle.points[1]);
+        // vec3_t vector_c   = from_vec2(projected_triangle.points[2]);
 
-        vec3_t vector_ab  = vector_b - vector_a;        
-        vec3_t vector_ac  = vector_c - vector_a;
-        normalize(&vector_ab);
-        normalize(&vector_ac);
+        // vec3_t vector_ab  = vector_b - vector_a;        
+        // vec3_t vector_ac  = vector_c - vector_a;
+        // normalize(&vector_ab);
+        // normalize(&vector_ac);
 
-        vec3_t normal     = cross(vector_ab,vector_ac);        
-        normalize(&normal);
+        // vec3_t normal     = cross(vector_ab,vector_ac);        
+        // normalize(&normal);
   
-        // vec3_t camera_ray = camera_position - vector_a;  
-        // float dot_normal_camera = dot(camera_ray,normal);
+        // // vec3_t camera_ray = camera_position - vector_a;  
+        // // float dot_normal_camera = dot(camera_ray,normal);
 
-        if(normal.z > 0) {
-            continue;
-        } 
+        // if(normal.z > 0) {
+        //     continue;
+        // } 
 
         triangles_to_render.push_back(projected_triangle);    
     }  
@@ -175,16 +177,21 @@ int main(void) {
     Setup();  
 
     while(is_running){       
+        render_manager.MeasureTimeStep();
         time_manager.MeasureTimeStep();
         ProcessInput();  
         while(time_manager.IncTimeStep()){ 
             Update();    
-        }  
+        } 
+
+        if(render_manager.CapTimeStep()){
+            Render();  
+        }
         
-        Render();  
     }
 
     DestroyWindow(); 
     time_manager.log();
+    render_manager.log();
     return 0;    
 }

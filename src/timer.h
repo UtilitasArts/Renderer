@@ -16,7 +16,9 @@ static constexpr uint64_t NanoSecond    = 1'000'000'000;
     class TimeStepManager{
         public:   
             void   MeasureTimeStep();
-            bool   IncTimeStep();   
+            bool   IncTimeStep();
+            bool   CapTimeStep(); 
+
             double GetFixedTimeSeconds();
             double GetFrameTimeSeconds();
             void   Start();

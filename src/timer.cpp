@@ -33,11 +33,24 @@ void Timer::TimeStepManager::MeasureTimeStep(){
     Accumulator += FrameTime;   
 }
 
+
 bool Timer::TimeStepManager::IncTimeStep(){
     if(Accumulator >= TimeStep){
         FrameCount  += 1;
         FixedTime   += TimeStep;
         Accumulator -= TimeStep;
+        return true;
+    }   else {
+        Alpha = double(Accumulator)/double(TimeStep);
+        return false;
+    } 
+}
+
+bool Timer::TimeStepManager::CapTimeStep(){
+    if(Accumulator >= TimeStep){
+        FrameCount  += 1;
+        FixedTime   += TimeStep;
+        Accumulator  = 0;
         return true;
     }   else {
         Alpha = double(Accumulator)/double(TimeStep);
@@ -58,10 +71,11 @@ void Timer::TimeStepManager::Start(){
 }
 
 void Timer::TimeStepManager::log(){
-    printf("FixedTime:%f\nRealTime:%f\nAlpha:%f\nAccumulator:%llu",
+    printf("\nFixedTime:%f\nRealTime:%f\nAlpha:%f\nAccumulator:%llu\nFrames:%d\n",
         GetFixedTimeSeconds(),
         WorldTimer.GetElapsedSeconds(),
         Alpha,
-        Accumulator
+        Accumulator,
+        FrameCount
     );
 }
