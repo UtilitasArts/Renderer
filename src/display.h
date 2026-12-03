@@ -3,6 +3,21 @@
 #include "mesh.h"
 #include "triangle.h"
 
+enum Cull_Method{
+    CULL_NONE,
+    CULL_BACKFACE
+};
+
+enum Render_Method{
+    RENDER_WIRE,
+    RENDER_WIRE_VERTEX,
+    RENDER_FILL_TRIANGLE,
+    RENDER_FILL_TRIANGLE_WIRE
+};
+
+extern Cull_Method cull_method;
+extern Render_Method render_method;
+
 extern SDL_Window*   window;
 extern SDL_Renderer* renderer;
 
@@ -27,8 +42,8 @@ void draw_line_low_angle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t
 void draw_line_high_angle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color);
 void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color);
 
-void draw_triangle(triangle_t& triangle, int32_t r,uint32_t color, bool verts = false, int32_t vert_r = 5 );
-void draw_triangle(int x0, int y0, int x1, int y1, int x2, int y2, int32_t r, uint32_t color, bool verts = false, int32_t vert_r = 5);
+void draw_triangle(triangle_t& triangle, int32_t r,uint32_t color);
+void draw_triangle(int x0, int y0, int x1, int y1, int x2, int y2, int32_t r, uint32_t color);
 void draw_rect(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t color);
 void draw_circle(int32_t posx, int32_t posy, int32_t r, int32_t width);
 

@@ -15,7 +15,6 @@
  // Global Variables //
 //==================//
 Timer::TimeStepManager time_manager{60};
-Timer::TimeStepManager render_manager{30};
 std::vector<triangle_t> triangles_to_render;
 float angle = 0;
 
@@ -23,8 +22,6 @@ float angle = 0;
  // Camera //
 //========//
 vec3_t camera_position = {0,0,0};
-vec3_t cube_rotation   = {0,0,0};
-
 float  fov_factor      = 640.f;
 
 bool is_running = false;
@@ -33,15 +30,12 @@ bool is_running = false;
  // Setup //
 //=======//
 void Setup(void) {    
+
     frame_buffer = new uint32_t[window_width * window_height];
     frame_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,window_width,window_height);
     
     load_obj_file_data("RubberToyTriangulated");
-    time_manager.Start();    
-    render_manager.Start();   
-
-    std::cout << time_manager.FPS;
-    std::cout << render_manager.FPS;
+    time_manager.Start();  
 }
 
   //--------//
@@ -53,11 +47,23 @@ void ProcessInput(void) {
 
     switch (event.type){
         case SDL_EVENT_QUIT:
-            is_running = false;
-            break;
+        is_running = false;
+        break;
         case SDL_EVENT_KEY_DOWN:
         if (event.key.key == SDLK_ESCAPE)
-            is_running = false;
+            is_running = false;         
+        if (event.key.key == SDLK_1)
+            render_method = RENDER_WIRE_VERTEX;
+        if (event.key.key == SDLK_2)
+            render_method = RENDER_WIRE;
+        if (event.key.key == SDLK_3)
+            render_method = RENDER_FILL_TRIANGLE;
+        if (event.key.key == SDLK_4)
+            render_method = RENDER_FILL_TRIANGLE_WIRE;
+        if (event.key.key == SDLK_C)
+            cull_method   = CULL_BACKFACE;
+        if (event.key.key == SDLK_D)
+            cull_method   = CULL_NONE;
             break;
     }    
 }
@@ -131,24 +137,26 @@ void Update(void) {
           //------------------//
          // Backface Culling // 
         //==================//
-        // vec3_t vector_a   = from_vec2(projected_triangle.points[0]);
-        // vec3_t vector_b   = from_vec2(projected_triangle.points[1]);
-        // vec3_t vector_c   = from_vec2(projected_triangle.points[2]);
 
-        // vec3_t vector_ab  = vector_b - vector_a;        
-        // vec3_t vector_ac  = vector_c - vector_a;
-        // normalize(&vector_ab);
-        // normalize(&vector_ac);
+        if(cull_method == CULL_BACKFACE) {
+            const vec3_t vector_a   = from_vec2(projected_triangle.points[0]);
+            const vec3_t vector_b   = from_vec2(projected_triangle.points[1]);
+            const vec3_t vector_c   = from_vec2(projected_triangle.points[2]);
 
-        // vec3_t normal     = cross(vector_ab,vector_ac);        
-        // normalize(&normal);
-  
-        // // vec3_t camera_ray = camera_position - vector_a;  
-        // // float dot_normal_camera = dot(camera_ray,normal);
+            const vec3_t vector_ab  = vector_b - vector_a;        
+            const vec3_t vector_ac  = vector_c - vector_a;
+            
+            // normalize(vector_ab);
+            // normalize(vector_ac);            
+            // normalize(normal);  
+            // vec3_t camera_ray = camera_position - vector_a;  
+            // float dot_normal_camera = dot(camera_ray,normal);
 
-        // if(normal.z > 0) {
-        //     continue;
-        // } 
+            if(cross(vector_ab,vector_ac).z > 0) {
+                continue;
+            } 
+
+        }
 
         triangles_to_render.push_back(projected_triangle);    
     }  
@@ -164,10 +172,23 @@ void Render(void) {
 
    for(int i = 0; i < triangles_to_render.size(); i++) {
         triangle_t triangle = triangles_to_render[i];
-        uint32_t color = col_select(255,255,0,255);         
-        draw_triangle(triangle, 1, color,true, 2);
-   }  
 
+        uint32_t line_color = col_select(255,255,0,255);         
+        uint32_t vert_color = col_select(255,255,255,255);   
+        
+        switch (render_method){
+        case RENDER_WIRE:
+            draw_triangle(triangle, 1, line_color);
+            break;
+
+        case RENDER_WIRE_VERTEX:
+            draw_triangle(triangle, 1, line_color);
+            draw_pixel(triangle.points[0].x,triangle.points[0].y,3,vert_color);
+            draw_pixel(triangle.points[1].x,triangle.points[1].y,3,vert_color);
+            draw_pixel(triangle.points[1].x,triangle.points[1].y,3,vert_color);
+            break;
+        }         
+   }  
     render_frame_buffer();  
     SDL_RenderPresent(renderer);
 }
@@ -180,21 +201,17 @@ int main(void) {
     Setup();  
 
     while(is_running){       
-        render_manager.MeasureTimeStep();
         time_manager.MeasureTimeStep();
         ProcessInput();  
         while(time_manager.IncTimeStep()){ 
             Update();    
         } 
-
-        if(render_manager.CapTimeStep()){
-            Render();  
-        }
-        
+      
+        Render();  
+          
     }
 
     DestroyWindow(); 
     time_manager.log();
-    render_manager.log();
     return 0;    
 }

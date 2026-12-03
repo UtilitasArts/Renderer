@@ -35,11 +35,6 @@ vec3_t vec_rotate(vec3_t v, Axis axis, float angle){
     return rotated_vector;
 }
 
-vec3_t from_vec2(vec2_t v) {
-    vec3_t result = {v.x,v.y,0};
-    return result;
-}
-
 vec3_t vec_rotate(vec3_t v,vec3_t angles){
     vec3_t rotated_vector{0,0,0};
     rotated_vector = vec_rotate(v             ,X_AXIS,angles.x);
@@ -63,7 +58,7 @@ vec2_t vec_rotate(vec2_t v, float angle){
     return rotated_vector;
 }
 
-vec3_t cross(vec3_t a, vec3_t b) {    
+vec3_t cross(const vec3_t& a, const vec3_t& b) {    
     vec3_t result = {
                       a.y * b.z - a.z * b.y,
                       a.z * b.x - a.x * b.z,
@@ -127,17 +122,24 @@ vec2_t vec_div(vec2_t a, float factor){
     return result;
 }
 
-void normalize(vec3_t* v) {
-    float length = sqrt(v->x*v->x + v->y*v->y + v->z*v->z);
-    v->x /= length;
-    v->y /= length;
-    v->z /= length;
+void normalize(vec3_t& v) {
+    vec3_t result{};
+
+    const float length = sqrt(v.x*v.x + v.y*v.y + v.z*v.z);
+    result.x = v.x / length;
+    result.y = v.y / length;
+    result.z = v.z / length;
 }
-void normalize(vec2_t* v) {
-    float length = sqrt(v->x*v->x + v->y*v->y);
-    v->x /= length;
-    v->y /= length;
+
+void normalize(vec2_t& v) {
+    vec2_t result{};
+    const float length = sqrt(v.x*v.x + v.y*v.y);
+    result.x = v.x / length;
+    result.y = v.y / length;  
 }
+
+
+
 
 void vec_print(vec3_t v) {
     printf("vec3_t = %f, %f, %f \n", v.x, v.y, v.z);

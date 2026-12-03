@@ -20,7 +20,7 @@ static constexpr uint64_t NanoSecond    = 1'000'000'000;
             
             void   MeasureTimeStep();
             bool   IncTimeStep();
-            bool   CapTimeStep(); 
+      
 
             double GetFixedTimeSeconds();
             double GetFrameTimeSeconds();
