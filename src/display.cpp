@@ -5,14 +5,15 @@
 
 Cull_Method cull_method     = CULL_BACKFACE;
 Render_Method render_method = RENDER_WIRE;
+Line_Method line_method = RENDER_CURRENT_LINE;
 
 SDL_Window*   window              = NULL;
 SDL_Renderer* renderer            = NULL;
 uint32_t*    frame_buffer         = NULL;
 SDL_Texture* frame_buffer_texture = NULL;
 
-uint32_t window_width  = 1920;
-uint32_t window_height = 1080;
+uint32_t window_width  = 256;
+uint32_t window_height = 144;
 
 bool InitializeWindow(void)  {    
     if (!SDL_Init(SDL_INIT_VIDEO)){
@@ -31,7 +32,7 @@ bool InitializeWindow(void)  {
     return false;
     }   
 
-    // SDL_SetWindowFullscreen(window,true);
+    SDL_SetWindowFullscreen(window,true);
 
     //Create SDL renderer
     renderer = SDL_CreateRenderer(window, NULL);        
@@ -132,7 +133,7 @@ void draw_line_low_angle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t
         dy *= -1;
     }
 
-    int D  = 2*dy - dx;
+    int D  = (2*dy) - dx;
     int y  = y0;
 
     for(int x = x0; x <= x1 ;x++){
@@ -161,7 +162,7 @@ void draw_line_high_angle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_
         dx *= -1;
     }
 
-    int D  = 2*dx - dy;
+    int D  = (2*dx) - dy;
     int x  = x0;
 
     for(int y = y0; y <= y1 ;y++){        
@@ -175,17 +176,232 @@ void draw_line_high_angle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_
     }
 }
 
+// void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color){
+//     if(abs(y1-y0) < abs(x1-x0)){
+//         draw_line_low_angle(x0, y0, x1, y1,r,color);
+//     } else {
+//         draw_line_high_angle(x0, y0, x1, y1,r,color);
+//     }    
+// }
+
 void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color){
     if(abs(y1-y0) < abs(x1-x0)){
+        if (x0 > x1) {
+            std::swap(x0, x1);
+            std::swap(y0, y1);
+        }
+        int dx = x1-x0;
+        int dy = y1-y0;    
+        
+        int i = 1;
+        if(dy < 0) {
+            i  = -1;
+            dy *= -1;
+        }
 
-        draw_line_low_angle(x0, y0, x1, y1,r,color);
+        int D  = 2*dy - dx;
+        int y  = y0;
 
+        for(int x = x0; x <= x1 ;x++){
+            draw_pixel(x, y, r, color);
+            if (D > 0){
+                y = y + i;
+                D += 2*(dy-dx);
+            } else {
+                D += 2*dy;
+            }
+        }
     } else {
+        if (y0 > y1) {
+            std::swap(x0, x1);
+            std::swap(y0, y1);
+        }
 
-        draw_line_high_angle(x0, y0, x1, y1,r,color);
+        int dx = x1-x0;
+        int dy = y1-y0;
 
-    }
+        int i = 1;
+        if(dx < 0) {
+            i  = -1;
+            dx *= -1;
+        }
+
+        int D  = 2*dx - dy;
+        int x  = x0;
+
+        for(int y = y0; y <= y1 ;y++){        
+            draw_pixel(x, y, r, color);
+            if (D > 0){
+                x = x + i;
+                D += 2*(dx-dy);
+            } else {
+                D += 2*dx;
+            }
+        }
+    }    
 }
+
+// void draw_fill_triangle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
+//     if (x0 > x1) {
+//         std::swap(x0, x1);
+//         std::swap(y0, y1);
+//     }    
+//     int dx = abs(x1 - x0);
+//     int dy = abs(y1 - y0);
+
+//     int i = 1;
+//     if(y0 > y1) {
+//         i  = -1;
+//     }
+
+//     int error = 0;
+
+//     int error_margin = dx;
+//     if (abs(dy)>abs(dx)) error_margin = dy;
+
+//     int y_inc = 0;  
+//     int x_inc = 0;
+
+//     bool bdrawn = false;
+
+//     for(int x = x0 ; x <= x1; x++) { 
+//         while(abs(error + error_margin) > abs(error) && y_inc <= dy) {            
+//             error -= dx;          
+//             y_inc ++ ;
+//             draw_pixel(x,y0 + (y_inc -1) * i ,1,color);  
+//             bdrawn = true;
+//         } 
+
+//         if(!bdrawn) draw_pixel(x,y0 + (y_inc -1) * i ,1,color); 
+
+//         error += dy;
+//         bdrawn = false;
+//     }    
+// }
+
+
+// void draw_fill_triangle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
+//     if (x0 > x1) {
+//         std::swap(x0, x1);
+//         std::swap(y0, y1);
+//     }    
+//     int dx = abs(x1 - x0);
+//     int dy = abs(y1 - y0);
+
+//     int i = (y0 > y1) ? -1 : 1; 
+
+    
+
+//     int error = 0;
+//     int error_margin = dx;
+//     if (abs(dy)>abs(dx)) error_margin = dy;    
+
+//     int tie = (i>0 && abs(dx)>abs(dy) ) ? 0 : 1;
+
+//     int y_inc = 0;      
+//     bool bdraw = false;
+
+//     for(int x = x0 ; x <= x1; x++) {             
+//         while( ((i > 0 && abs(error + error_margin) - abs(error) >= 0)
+//             ||  (i < 0 && abs(error + error_margin) - abs(error) >  0)) 
+//             && y_inc <= dy ) {  
+                
+//                 draw_pixel(x,y0 + (y_inc) * i ,1,color); 
+//                 error -= dx;          
+//                 y_inc ++ ;
+//                 bdraw = true;
+//             }       
+            
+//         if(!bdraw) {
+//             draw_pixel(x,y0 + (y_inc-1) * i ,1,color);
+//         }
+
+//         bdraw = false;
+//         error += dy;
+//     }    
+// }
+
+// void draw_line2(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
+//     if (x0 > x1) {
+//         std::swap(x0, x1);
+//         std::swap(y0, y1);
+//     }    
+//     int dx = abs(x1 - x0);
+//     int dy = abs(y1 - y0);
+    
+//     int error = 0;    
+//     int error_margin = (dy>dx) ? dy : dx;     
+//     int i   = (y0 > y1) ? -1 : 1; 
+//     int tie = (i > 0 && error_margin == dy ) || (dx == 0 && dy == 0) ? 0 : 1;
+
+//     int y_inc = 0;      
+//     bool bdraw = false;
+
+//     for(int x = x0 ; x <= x1; x++) {             
+//         while( abs(error + error_margin) - abs(error) >= tie && y_inc <= dy ) {                  
+//                 draw_pixel(x,y0 + (y_inc) * i ,1,color); 
+//                 error -= dx;          
+//                 y_inc ++ ;
+//                 // bdraw = true;
+//             }       
+            
+//         if(!bdraw) {
+//             draw_pixel(x,y0 + (y_inc-1) * i ,1,color);
+//         }
+
+//         bdraw = false;
+//         error += dy;
+//     }    
+// }
+
+void draw_line2(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
+    if (x0 > x1) {
+        std::swap(x0, x1);
+        std::swap(y0, y1);
+    }    
+    int dx = abs(x1 - x0);
+    int dy = abs(y1 - y0);
+    
+    int error = 0;    
+    int error_margin = (dy>dx) ? dy : dx;   
+    int i   = (y0 > y1) ? -1 : 1; 
+
+    int tie = (i > 0 && error_margin == dy ) || (dx == 0 && dy == 0) ? 0 : 1;
+
+    int y_inc = 0;      
+    bool bdraw = false;
+    int abs_error = 0;
+
+    for(int x = x0 ; x <= x1; x++) {    
+                 
+        while( abs(error + error_margin) - abs(error)  >= tie  && y_inc <= dy ) { 
+
+                draw_pixel(x,y0 + (y_inc) * i ,1,color); 
+                error -= dx;        
+                y_inc ++ ;
+
+                // abs_error = abs(error);
+                // bdraw = true;
+            }       
+            
+        if(!bdraw) {
+            draw_pixel(x,y0 + (y_inc-1) * i ,1,color);
+        }
+        
+        bdraw = false;
+        error += dy;
+    }    
+}
+
+
+
+
+
+
+
+
+
+
 
   //----------------//
  // Drawing Shapes //
@@ -202,6 +418,23 @@ void draw_triangle(triangle_t& triangle, int32_t r, uint32_t color){
               triangle.points[2].y, r,color);
 
     draw_line(triangle.points[2].x,
+              triangle.points[2].y,
+              triangle.points[0].x,
+              triangle.points[0].y, r,color);   
+}
+
+void draw_triangle2(triangle_t& triangle, int32_t r, uint32_t color){
+    draw_line2(triangle.points[0].x,
+              triangle.points[0].y,
+              triangle.points[1].x,
+              triangle.points[1].y, r, color);
+
+    draw_line2(triangle.points[1].x,
+              triangle.points[1].y,
+              triangle.points[2].x,
+              triangle.points[2].y, r,color);
+
+    draw_line2(triangle.points[2].x,
               triangle.points[2].y,
               triangle.points[0].x,
               triangle.points[0].y, r,color);   
