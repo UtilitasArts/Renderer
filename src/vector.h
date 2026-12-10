@@ -10,7 +10,6 @@ struct vec3_t{
     float x;
     float y;
     float z;
-
 };
 
 vec2_t operator+(vec2_t a, vec2_t b);

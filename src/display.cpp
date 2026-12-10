@@ -15,6 +15,9 @@ SDL_Texture* frame_buffer_texture = NULL;
 uint32_t window_width  = 256;
 uint32_t window_height = 144;
 
+// uint32_t window_width  = 1920;
+// uint32_t window_height = 1080;
+
 bool InitializeWindow(void)  {    
     if (!SDL_Init(SDL_INIT_VIDEO)){
         fprintf(stderr,"Unable to initialize SDL\n");
@@ -119,6 +122,7 @@ void draw_pixel(int32_t x, int32_t y, int32_t r, uint32_t color) {
   //---------------------------//
  // Bresenam's Line Algorithm //
 //===========================//
+
 void draw_line_low_angle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color){
     if (x0 > x1) {
         std::swap(x0, x1);
@@ -184,224 +188,62 @@ void draw_line_high_angle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_
 //     }    
 // }
 
-void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color){
-    if(abs(y1-y0) < abs(x1-x0)){
-        if (x0 > x1) {
-            std::swap(x0, x1);
-            std::swap(y0, y1);
-        }
-        int dx = x1-x0;
-        int dy = y1-y0;    
+
+  //-------------------------------------------//
+ // My Method For Drawing Lines With Integers //
+//-------------------------------------------//
+void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
+    const int dx = abs(x1 - x0);
+    const int dy = abs(y1 - y0);
+    
+    int       error = (dx>dy)  ? -dx : dy;
+    const bool high = (dy>=dx) ?  1  : 0;
+    const int  yinv = (y0>y1)  ? -1  : 1; 
+    const int  xinv = (x0>x1)  ? -1  : 1;
+
+    const int   tie = (yinv>0 && high) || (xinv<0 && !high) ? 0 : 1;
+
+    int y_inc = 0;
+    for(int x_inc = 0 ; x_inc <= dx; x_inc++) { 
         
-        int i = 1;
-        if(dy < 0) {
-            i  = -1;
-            dy *= -1;
+        while(error >= tie && y_inc <= dy) {
+            if(high) draw_pixel(x0 + (x_inc)*xinv,y0 + (y_inc)*yinv ,r,color);
+            error -= 2*dx;
+            y_inc ++;
         }
 
-        int D  = 2*dy - dx;
-        int y  = y0;
-
-        for(int x = x0; x <= x1 ;x++){
-            draw_pixel(x, y, r, color);
-            if (D > 0){
-                y = y + i;
-                D += 2*(dy-dx);
-            } else {
-                D += 2*dy;
-            }
-        }
-    } else {
-        if (y0 > y1) {
-            std::swap(x0, x1);
-            std::swap(y0, y1);
-        }
-
-        int dx = x1-x0;
-        int dy = y1-y0;
-
-        int i = 1;
-        if(dx < 0) {
-            i  = -1;
-            dx *= -1;
-        }
-
-        int D  = 2*dx - dy;
-        int x  = x0;
-
-        for(int y = y0; y <= y1 ;y++){        
-            draw_pixel(x, y, r, color);
-            if (D > 0){
-                x = x + i;
-                D += 2*(dx-dy);
-            } else {
-                D += 2*dx;
-            }
-        }
+        if(!high) draw_pixel(x0 + (x_inc)*xinv ,y0 + (y_inc)*yinv ,r,color);
+        // else     draw_pixel(x0 + (x_inc)*xinv ,y0 + (y_inc)*yinv ,1,color);
+        error += 2*dy;        
     }    
 }
 
-// void draw_fill_triangle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
-//     if (x0 > x1) {
-//         std::swap(x0, x1);
-//         std::swap(y0, y1);
-//     }    
-//     int dx = abs(x1 - x0);
-//     int dy = abs(y1 - y0);
-
-//     int i = 1;
-//     if(y0 > y1) {
-//         i  = -1;
-//     }
-
-//     int error = 0;
-
-//     int error_margin = dx;
-//     if (abs(dy)>abs(dx)) error_margin = dy;
-
-//     int y_inc = 0;  
-//     int x_inc = 0;
-
-//     bool bdrawn = false;
-
-//     for(int x = x0 ; x <= x1; x++) { 
-//         while(abs(error + error_margin) > abs(error) && y_inc <= dy) {            
-//             error -= dx;          
-//             y_inc ++ ;
-//             draw_pixel(x,y0 + (y_inc -1) * i ,1,color);  
-//             bdrawn = true;
-//         } 
-
-//         if(!bdrawn) draw_pixel(x,y0 + (y_inc -1) * i ,1,color); 
-
-//         error += dy;
-//         bdrawn = false;
-//     }    
-// }
-
-
-// void draw_fill_triangle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
-//     if (x0 > x1) {
-//         std::swap(x0, x1);
-//         std::swap(y0, y1);
-//     }    
-//     int dx = abs(x1 - x0);
-//     int dy = abs(y1 - y0);
-
-//     int i = (y0 > y1) ? -1 : 1; 
-
+void draw_line_vertically(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
+    const int dx = abs(x1 - x0);
+    const int dy = abs(y1 - y0);
     
+    int       error = (dy>dx)  ? -dy : dx;
+    const bool high = (dx>=dy) ?  1  : 0;
+    const int  yinv = (y0>y1)  ? -1  : 1; 
+    const int  xinv = (x0>x1)  ? -1  : 1;
 
-//     int error = 0;
-//     int error_margin = dx;
-//     if (abs(dy)>abs(dx)) error_margin = dy;    
+    const int   tie = (xinv>0 && high) || (yinv<0 && !high) ? 0 : 1;
 
-//     int tie = (i>0 && abs(dx)>abs(dy) ) ? 0 : 1;
+    int x_inc = 0;
 
-//     int y_inc = 0;      
-//     bool bdraw = false;
-
-//     for(int x = x0 ; x <= x1; x++) {             
-//         while( ((i > 0 && abs(error + error_margin) - abs(error) >= 0)
-//             ||  (i < 0 && abs(error + error_margin) - abs(error) >  0)) 
-//             && y_inc <= dy ) {  
-                
-//                 draw_pixel(x,y0 + (y_inc) * i ,1,color); 
-//                 error -= dx;          
-//                 y_inc ++ ;
-//                 bdraw = true;
-//             }       
-            
-//         if(!bdraw) {
-//             draw_pixel(x,y0 + (y_inc-1) * i ,1,color);
-//         }
-
-//         bdraw = false;
-//         error += dy;
-//     }    
-// }
-
-// void draw_line2(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
-//     if (x0 > x1) {
-//         std::swap(x0, x1);
-//         std::swap(y0, y1);
-//     }    
-//     int dx = abs(x1 - x0);
-//     int dy = abs(y1 - y0);
-    
-//     int error = 0;    
-//     int error_margin = (dy>dx) ? dy : dx;     
-//     int i   = (y0 > y1) ? -1 : 1; 
-//     int tie = (i > 0 && error_margin == dy ) || (dx == 0 && dy == 0) ? 0 : 1;
-
-//     int y_inc = 0;      
-//     bool bdraw = false;
-
-//     for(int x = x0 ; x <= x1; x++) {             
-//         while( abs(error + error_margin) - abs(error) >= tie && y_inc <= dy ) {                  
-//                 draw_pixel(x,y0 + (y_inc) * i ,1,color); 
-//                 error -= dx;          
-//                 y_inc ++ ;
-//                 // bdraw = true;
-//             }       
-            
-//         if(!bdraw) {
-//             draw_pixel(x,y0 + (y_inc-1) * i ,1,color);
-//         }
-
-//         bdraw = false;
-//         error += dy;
-//     }    
-// }
-
-void draw_line2(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
-    if (x0 > x1) {
-        std::swap(x0, x1);
-        std::swap(y0, y1);
-    }    
-    int dx = abs(x1 - x0);
-    int dy = abs(y1 - y0);
-    
-    int error = 0;    
-    int error_margin = (dy>dx) ? dy : dx;   
-    int i   = (y0 > y1) ? -1 : 1; 
-
-    int tie = (i > 0 && error_margin == dy ) || (dx == 0 && dy == 0) ? 0 : 1;
-
-    int y_inc = 0;      
-    bool bdraw = false;
-    int abs_error = 0;
-
-    for(int x = x0 ; x <= x1; x++) {    
-                 
-        while( abs(error + error_margin) - abs(error)  >= tie  && y_inc <= dy ) { 
-
-                draw_pixel(x,y0 + (y_inc) * i ,1,color); 
-                error -= dx;        
-                y_inc ++ ;
-
-                // abs_error = abs(error);
-                // bdraw = true;
-            }       
-            
-        if(!bdraw) {
-            draw_pixel(x,y0 + (y_inc-1) * i ,1,color);
-        }
+    for(int y_inc = 0 ; y_inc <= dy; y_inc++) { 
         
-        bdraw = false;
-        error += dy;
+        while(error >= tie && x_inc <= dx) {
+            if(high) draw_pixel(x0 + (x_inc)*xinv ,y0 + (y_inc)*yinv ,1,color);
+
+            error -= 2*dy;
+            x_inc ++;
+        }
+
+        if(!high) draw_pixel(x0 + (x_inc  )*xinv ,y0 + (y_inc)*yinv ,1,color);
+        error += 2*dx;        
     }    
 }
-
-
-
-
-
-
-
-
-
-
 
   //----------------//
  // Drawing Shapes //
@@ -422,24 +264,6 @@ void draw_triangle(triangle_t& triangle, int32_t r, uint32_t color){
               triangle.points[0].x,
               triangle.points[0].y, r,color);   
 }
-
-void draw_triangle2(triangle_t& triangle, int32_t r, uint32_t color){
-    draw_line2(triangle.points[0].x,
-              triangle.points[0].y,
-              triangle.points[1].x,
-              triangle.points[1].y, r, color);
-
-    draw_line2(triangle.points[1].x,
-              triangle.points[1].y,
-              triangle.points[2].x,
-              triangle.points[2].y, r,color);
-
-    draw_line2(triangle.points[2].x,
-              triangle.points[2].y,
-              triangle.points[0].x,
-              triangle.points[0].y, r,color);   
-}
-
 
 void draw_triangle(int x0, int y0, int x1, int y1, int x2, int y2, int32_t r, uint32_t color){
     draw_line(x0,y0,x1,y1,r,color);
