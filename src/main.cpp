@@ -194,7 +194,13 @@ void Render(void) {
 //                 draw_triangle(triangle, 1,  col_select(255,255,0,255));
 //             }else
 //             {
-//                 draw_triangle2(triangle, 1, col_select(255,0,0,255));
+//                 draw_filled_triangle(triangle.points[0].x,
+//                                      triangle.points[0].y,
+//                                      triangle.points[1].x,
+//                                      triangle.points[1].y,
+//                                      triangle.points[2].x,
+//                                      triangle.points[2].y,
+//                                      col_select(255,0,0,255));
 //             }
 //         }
 //         if(render_method == RENDER_WIRE_VERTEX) {
@@ -206,14 +212,53 @@ void Render(void) {
 //     }  
     
 
-    vec2_t v0 = {window_width/2.f,window_height/2.f};
-    vec2_t v1 = {v0.x + sin(angle)*20,v0.y+cos(angle)*20};
 
-    // vec2_t v0 = {0,0};
-    // vec2_t v1 = {3,6};
+// // vec2_t v0 = {0,0};
+// // vec2_t v1 = {3,6};
 
+// draw_line(v0.x,v0.y,v1.x,v1.y,1,col_select(255,0,0,255));
+
+// if(cull_method == CULL_BACKFACE){
+    
+//     draw_line2(v0.x,v0.y,v1.x,v1.y,1,col_select(255,255,0,255));
+
+// }
+
+vec2_t v0 = {window_width/2.f,window_height/2.f};
+    // vec2_t v0 = {(float)(window_width/2.f-20),(float)(window_height/2.f-30)};
+    vec2_t v1 = {v0.x + sin(angle)*50,v0.y+cos(angle)*50};
+    
+    // vec2_t v1 = {(float)(window_width/2-40),(float)(window_height/2.f)};
+    vec2_t v2 = {(float)(window_width/2.f-40),(float)(window_height/2.f+20)};
+
+    
+    
+    // // vec2_t v0 = {0,0};
+    // // vec2_t v1 = {3,6};
+    
+    // draw_filled_triangle(v0.x,v0.y,v1.x,v1.y,v2.x,v2.y,col_select(0,255,255,255));
+    
     draw_line(v0.x,v0.y,v1.x,v1.y,1,col_select(255,0,0,255));
+    draw_line(v0.x,v0.y,v2.x,v2.y,1,col_select(255,0,0,255));
+    draw_line(v1.x,v1.y,v2.x,v2.y,1,col_select(255,0,0,255));
+    
+    if(cull_method == CULL_BACKFACE){
+        
+        draw_filled_triangle(v0.x,v0.y,v1.x,v1.y,v2.x,v2.y,col_select(0,255,255,255));
+        
+        
+        // draw_line2(v0.x,v0.y,v1.x,v1.y,1,col_select(255,255,0,255));
+        // draw_line2(v0.x,v0.y,v2.x,v2.y,1,col_select(255,255,0,255));
+        // draw_line2(v1.x,v1.y,v2.x,v2.y,1,col_select(255,255,0,255));
 
+    }
+
+
+
+
+
+
+    
 
     // draw_triangle(300,100,50,400,500,700,1,line_color);
 
