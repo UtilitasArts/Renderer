@@ -11,6 +11,27 @@ struct triangle_t {
     vec2_t points[3];
 };
 
+struct TriangleEdge {
+    TriangleEdge(int32_t xStart, int32_t yStart, int32_t xEnd, int32_t yEnd);
+   void EdgeInc(int &xOut, int y_inc, uint32_t color);
+
+    int    y0;
+    int    x0;
+    int    y1;
+    int    x1;
+    int    dx;
+    int    dy;
+    bool high;
+    int  yinv;
+    int  xinv;
+    int   tie;
+
+    
+    int error;
+    int x_inc;
+};
+
+
 
 void draw_filled_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32_t color);
 
