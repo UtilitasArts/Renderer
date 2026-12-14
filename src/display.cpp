@@ -12,7 +12,7 @@ SDL_Renderer* renderer            = NULL;
 uint32_t*    frame_buffer         = NULL;
 SDL_Texture* frame_buffer_texture = NULL;
 
-uint32_t window_width  = 1920;
+uint32_t window_width  = 255;
 uint32_t window_height = (window_width * 9) / 16;
 
 // uint32_t window_width  = 1920;

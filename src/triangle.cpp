@@ -4,6 +4,43 @@
 #include "display.h"
 
 
+// void draw_filled_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32_t color) {
+//     //first sorting the triangles on height, (y0 < y1 < y2)
+//     if (y0 > y1) {
+//         std::swap(y0,y1);
+//         std::swap(x0,x1);
+//     }
+//     if (y1 > y2) {
+//         std::swap(y1,y2);
+//         std::swap(x1,x2);
+//     }
+//     if (y0 > y1) {
+//         std::swap(y0,y1);
+//         std::swap(x0,x1);
+//     }
+
+//     TriangleEdge LongerEdge(x0,y0,x2,y2);     
+//     TriangleEdge ShortEdgeA(x0,y0,x1,y1);
+//     TriangleEdge ShortEdgeB(x1,y1,x2,y2);    
+
+//     int xStart = x0;
+//     int xEnd   = x0;
+
+//      for(int y_inc = 0 ; y_inc <= (y2 - y0); y_inc++) { 
+
+//         if(y_inc < ShortEdgeA.dy){
+//             ShortEdgeA.EdgeInc(xStart, y_inc, color);
+
+//         } else {
+//             ShortEdgeB.EdgeInc(xStart, y_inc - ShortEdgeA.dy, color);
+//         }
+
+//         LongerEdge.EdgeInc(xEnd  , y_inc, color);
+
+//         draw_line(xStart,y0 + y_inc,xEnd,y0 + y_inc,1,color);      
+//     }        
+// }
+
 void draw_filled_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32_t color) {
     //first sorting the triangles on height, (y0 < y1 < y2)
     if (y0 > y1) {
@@ -19,6 +56,23 @@ void draw_filled_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32
         std::swap(x0,x1);
     }
 
+    int dy = (y2-y0);
+    int mid_error = (x1 - x0)*dy - (y1 - y0)*(x2-x0);
+    int quotient  = abs(mid_error / dy);
+    int remainder = abs(mid_error % dy);
+
+    if(2*remainder > dy) {
+        quotient += 1;
+    }
+
+    int midx = (mid_error > 0)? midx = x1 -quotient : x1 + quotient ;
+    draw_pixel(midx, y1,1,col_select(50,255,50,255));    
+
+    draw_line(x0,y0,midx,y1,1,col_select(50,100,50,255));
+    // draw_line(x0,y0,x2,y2,1,col_select(50,100,50,255));
+
+    std::cout << "quotient = " << quotient << " Remainder=" << remainder << std::endl;    
+    
     TriangleEdge LongerEdge(x0,y0,x2,y2);     
     TriangleEdge ShortEdgeA(x0,y0,x1,y1);
     TriangleEdge ShortEdgeB(x1,y1,x2,y2);    
@@ -26,19 +80,19 @@ void draw_filled_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32
     int xStart = x0;
     int xEnd   = x0;
 
-     for(int y_inc = 0 ; y_inc <= (y2 - y0); y_inc++) { 
+    //  for(int y_inc = 0 ; y_inc <= (y2 - y0); y_inc++) { 
 
-        if(y_inc < ShortEdgeA.dy){
-            ShortEdgeA.EdgeInc(xStart, y_inc, color);
+    //     if(y_inc < ShortEdgeA.dy){
+    //         ShortEdgeA.EdgeInc(xStart, y_inc, color);
 
-        } else {
-            ShortEdgeB.EdgeInc(xStart, y_inc - ShortEdgeA.dy, color);
-        }
+    //     } else {
+    //         ShortEdgeB.EdgeInc(xStart, y_inc - ShortEdgeA.dy, color);
+    //     }
 
-        LongerEdge.EdgeInc(xEnd  , y_inc, color);
+    //     LongerEdge.EdgeInc(xEnd  , y_inc, color);
 
-        draw_line(xStart,y0 + y_inc,xEnd,y0 + y_inc,1,color);      
-    }        
+    //     draw_line(xStart,y0 + y_inc,xEnd,y0 + y_inc,1,color);      
+    // }        
 }
 
 
