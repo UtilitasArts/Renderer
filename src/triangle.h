@@ -12,8 +12,9 @@ struct triangle_t {
 };
 
 struct TriangleEdge {
-    TriangleEdge(int32_t xStart, int32_t yStart, int32_t xEnd, int32_t yEnd);
+    TriangleEdge(int32_t xStart, int32_t yStart, int32_t xEnd, int32_t yEnd, bool bShort = false);
    void EdgeInc(int &xOut, int y_inc, uint32_t color);
+   void PixelFlip(int mid_error);
 
     int    y0;
     int    x0;
@@ -26,12 +27,13 @@ struct TriangleEdge {
     int  xinv;
     int   tie;
 
-    
     int error;
     int x_inc;
+    int y_inc;
+
+    bool bMin;
+    bool bShortEdge;
 };
-
-
 
 void draw_filled_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32_t color);
 

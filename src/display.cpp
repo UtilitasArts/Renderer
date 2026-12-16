@@ -13,7 +13,7 @@ uint32_t*    frame_buffer         = NULL;
 SDL_Texture* frame_buffer_texture = NULL;
 
 uint32_t window_width  = 255;
-uint32_t window_height = (window_width * 9) / 16;
+uint32_t window_height = window_width * 9/16;
 
 // uint32_t window_width  = 1920;
 // uint32_t window_height = 1080;
@@ -35,7 +35,10 @@ bool InitializeWindow(void)  {
     return false;
     }   
 
-    SDL_SetWindowFullscreen(window,true);
+    // SDL_SetWindowFullscreen(window,true);
+    SDL_SetWindowResizable(window,true);
+    SDL_SetWindowSize(window,1920,1080);
+
 
     //Create SDL renderer
     renderer = SDL_CreateRenderer(window, NULL);        
@@ -193,6 +196,7 @@ void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32
  // My Method For Drawing Lines With Integers //
 //-------------------------------------------//
 // void draw_line2(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
+    
 //     if (x0 > x1) {
 //         std::swap(x0, x1);
 //         std::swap(y0, y1);
@@ -237,6 +241,8 @@ void draw_line2(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint3
     int x_inc = 0;
 
     for(int y_inc = 0 ; y_inc <= dy; y_inc++) { 
+
+        
 
         while(error >= tie && x_inc <= dx) {
             error -= 2*dy;
