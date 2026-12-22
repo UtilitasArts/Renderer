@@ -34,7 +34,9 @@ void Setup(void) {
     frame_buffer = new uint32_t[window_width * window_height];
     frame_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,window_width,window_height);
     
-    load_obj_file_data("RubberToyTriangulated");
+    // load_obj_file_data("RubberToyTriangulated");
+    // load_obj_file_data("Cube");
+    load_obj_file_data("untitled");
     time_manager.Start();  
 }
 
@@ -68,6 +70,14 @@ void ProcessInput(void) {
             cull_method   = CULL_BACKFACE;
         if (event.key.key == SDLK_D)
             cull_method   = CULL_NONE;
+        if(event.key.key == SDLK_SPACE){
+            if(control_method == CONTINUE_UPDATE){
+                control_method = STOP_UPDATE;
+            }else {
+                control_method = CONTINUE_UPDATE;
+            }
+
+        }
             break;
     }    
 }
@@ -91,13 +101,13 @@ vec2_t Project(vec3_t point ){
 void Update(void) {
     using namespace std::numbers; 
     triangles_to_render.resize(0);   
-
-    // cube_rotation.x += (2*pi) / 10.0  * time_manager.fixed_dt;  
-    mesh.rotation.y += (2*pi) / 10.0   * time_manager.fixed_dt; 
     
-    
-    if(line_method == RENDER_CURRENT_LINE) {
-    angle += time_manager.fixed_dt / 6.f;
+    if(control_method == CONTINUE_UPDATE) {
+        mesh.rotation.x += (2*pi) / 10.0  * time_manager.fixed_dt;  
+        mesh.rotation.y += (2*pi) / 10.0   * time_manager.fixed_dt; 
+        
+        
+        angle += time_manager.fixed_dt;
      }
     // mesh.rotation.z += (2*pi) / 5.0   * time_manager.fixed_dt; 
 
@@ -183,8 +193,8 @@ void Render(void) {
     uint32_t vert_color = col_select(255,255,255,255);           
 
 //    for(int i = 0; i < triangles_to_render.size(); i++) {
-//         triangle_t triangle = triangles_to_render[i];
 
+//         triangle_t triangle = triangles_to_render[i];
 
 //         if(render_method == RENDER_WIRE ||
 //            render_method == RENDER_WIRE_VERTEX ||
@@ -195,13 +205,8 @@ void Render(void) {
 //                 draw_triangle(triangle, 1,  col_select(255,255,0,255));
 //             }else
 //             {
-//                 draw_filled_triangle(triangle.points[0].x,
-//                                      triangle.points[0].y,
-//                                      triangle.points[1].x,
-//                                      triangle.points[1].y,
-//                                      triangle.points[2].x,
-//                                      triangle.points[2].y,
-//                                      col_select(255,0,0,255));
+//                 draw_triangle(triangle, 1,  col_select(255,255,0,255));
+
 //             }
 //         }
 //         if(render_method == RENDER_WIRE_VERTEX) {
@@ -212,21 +217,83 @@ void Render(void) {
 //         }       
         
 //     }  
+
+    //    for(int i = 0; i < triangles_to_render.size(); i++) {
+
+    //     triangle_t triangle = triangles_to_render[i];
+
+    //     if(render_method == RENDER_WIRE ||
+    //        render_method == RENDER_WIRE_VERTEX ||
+    //        render_method == RENDER_FILL_TRIANGLE_WIRE ) {
+
+    //         if(line_method == RENDER_CURRENT_LINE)
+    //         {
+    //             draw_triangle(triangle, 1,  col_select(255,255,0,255));
+    //         }else
+    //         {
+    //             // draw_triangle(triangle, 1,  col_select(255,255,0,255));
+    //             draw_filled_triangle(triangle.points[0].x,
+    //                                  triangle.points[0].y,
+    //                                  triangle.points[1].x,
+    //                                  triangle.points[1].y,
+    //                                  triangle.points[2].x,
+    //                                  triangle.points[2].y,
+    //                                  col_select(255,0,0,255));
+    //         }
+    //     }
+    //     if(render_method == RENDER_WIRE_VERTEX) {
+    //         draw_triangle(triangle, 1,  col_select(255,255,0,255));
+    //         draw_pixel(triangle.points[0].x,triangle.points[0].y,2,vert_color);
+    //         draw_pixel(triangle.points[1].x,triangle.points[1].y,2,vert_color);
+    //         draw_pixel(triangle.points[1].x,triangle.points[1].y,2,vert_color);        
+    //     }       
+        
+    // }  
+
+
+
+    
     
     vec2_t v0 = {window_width/2.f,window_height/2.f};
-    vec2_t v1 = {v0.x + sin(angle)*50,v0.y+cos(angle)*50};
-    vec2_t v2 = {(float)(window_width/2.f-40),(float)(window_height/2.f+20)};
+    vec2_t v1 = {v0.x + cos(angle)*30,v0.y + sin(angle)*30};
+    vec2_t v2 = {v0.x - 40,v0.y - 20};
+
+    vec2_t v3 = {v0.x +50,v0.y-10};
+
+    vec2_t v4 = {v2.x+10,v2.y-1};
+
+    vec2_t v5 = {v4.x+20 ,v4.y -  50};
+
+    // vec2_t v6 = {v5.x+10,v5.y-10};
 
     draw_line(v0.x,v0.y,v1.x,v1.y,1,col_select(255,0,0,255));
     draw_line(v0.x,v0.y,v2.x,v2.y,1,col_select(255,0,0,255));
     draw_line(v1.x,v1.y,v2.x,v2.y,1,col_select(255,0,0,255));
 
-    draw_line2(v0.x,v0.y,v1.x,v1.y,1,col_select(255,255,0,255));
-    draw_line2(v0.x,v0.y,v2.x,v2.y,1,col_select(255,255,0,255));
-    draw_line2(v1.x,v1.y,v2.x,v2.y,1,col_select(255,255,0,255));
+    // draw_line(v0.x,v0.y,v3.x,v3.y,1,col_select(255,0,0,255));
+    // draw_line(v3.x,v3.y,v1.x,v1.y,1,col_select(255,0,0,255));
+
+    // draw_line(v2.x,v2.y,v3.x,v3.y,1,col_select(255,0,0,255));
+
+    // draw_line(v0.x,v0.y,v3.x,v3.y,1,col_select(255,0,0,255));
+    // draw_line(v2.x,v2.y,v4.x,v4.y,1,col_select(255,0,0,255));
+
+    // draw_line(v3.x,v3.y,v4.x,v4.y,1,col_select(255,0,0,255));
+
+    // draw_line(v4.x,v4.y,v5.x,v5.y,1,col_select(255,0,0,255));
+
+    // draw_line(v3.x,v3.y,v5.x,v5.y,1,col_select(255,0,0,255));
+
+
+
     
     if(cull_method == CULL_BACKFACE){  
-        draw_filled_triangle(v0.x,v0.y,v1.x,v1.y,v2.x,v2.y,col_select(0,255,255,255));
+        draw_filled_triangle(v0.x,v0.y,v2.x,v2.y,v1.x,v1.y,col_select(255,100,255,255));
+        // draw_filled_triangle(v0.x,v0.y,v1.x,v1.y,v3.x,v3.y,col_select(100,50,255,255));
+        // draw_filled_triangle(v2.x,v2.y,v0.x,v0.y,v3.x,v3.y,col_select(255,20,255,255));
+        // draw_filled_triangle(v2.x,v2.y,v4.x,v4.y,v3.x,v3.y,col_select(50,10,255,255));
+
+        // draw_filled_triangle(v5.x,v5.y,v4.x,v4.y,v3.x,v3.y,col_select(255,255,255,255));
     } 
 
 

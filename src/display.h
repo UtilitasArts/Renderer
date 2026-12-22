@@ -20,6 +20,13 @@ enum Line_Method{
     RENDER_OTHER_LINE
 };
 
+enum Controls{
+    STOP_UPDATE,
+    CONTINUE_UPDATE
+};
+
+extern Controls control_method;
+
 extern Cull_Method cull_method;
 extern Render_Method render_method;
 extern Line_Method line_method;

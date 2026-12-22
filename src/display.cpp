@@ -3,16 +3,17 @@
 #include <cmath>
 #include <algorithm>
 
-Cull_Method cull_method     = CULL_BACKFACE;
-Render_Method render_method = RENDER_WIRE;
-Line_Method line_method = RENDER_CURRENT_LINE;
+Controls     control_method  = CONTINUE_UPDATE;
+Cull_Method     cull_method  = CULL_BACKFACE;
+Render_Method render_method  = RENDER_WIRE;
+Line_Method     line_method  = RENDER_CURRENT_LINE;
 
 SDL_Window*   window              = NULL;
 SDL_Renderer* renderer            = NULL;
 uint32_t*    frame_buffer         = NULL;
 SDL_Texture* frame_buffer_texture = NULL;
 
-uint32_t window_width  = 255;
+uint32_t window_width  = 512;
 uint32_t window_height = window_width * 9/16;
 
 // uint32_t window_width  = 1920;
@@ -183,78 +184,76 @@ void draw_line_high_angle(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_
     }
 }
 
-void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color){
-    if(abs(y1-y0) < abs(x1-x0)){
-        draw_line_low_angle(x0, y0, x1, y1,r,color);
-    } else {
-        draw_line_high_angle(x0, y0, x1, y1,r,color);
-    }    
-}
+// void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color){
+//     if(abs(y1-y0) < abs(x1-x0)){
+//         draw_line_low_angle(x0, y0, x1, y1,r,color);
+//     } else {
+//         draw_line_high_angle(x0, y0, x1, y1,r,color);
+//     }    
+// }
 
 
   //-------------------------------------------//
  // My Method For Drawing Lines With Integers //
 //-------------------------------------------//
-// void draw_line2(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
-    
-//     if (x0 > x1) {
-//         std::swap(x0, x1);
-//         std::swap(y0, y1);
-//     }  
-//     const int dx = abs(x1 - x0);
-//     const int dy = abs(y1 - y0);
-    
-//     int       error = (dx>dy)  ? -dx : dy;
-//     const bool high = (dy>=dx) ?  1  : 0;
-//     const int  yinv = (y0>y1)  ? -1  : 1; 
-//     const int  xinv = (x0>x1)  ? -1  : 1;
-
-//     const int   tie = (yinv>0 && high) || (xinv<0 && !high) ? 0 : 1;
-
-//     int y_inc = 0;
-//     for(int x_inc = 0 ; x_inc <= dx; x_inc++) { 
-        
-//         while(error >= tie && y_inc <= dy) {
-//             // if(high) draw_pixel(x0 + (x_inc)*xinv,y0 + (y_inc)*yinv ,r,color);
-//             error -= 2*dx;
-//             y_inc ++;
-//         }
-
-//         if(!high) draw_pixel(x0 + (x_inc)*xinv ,y0 + (y_inc)*yinv ,r,color);
-//         else     draw_pixel(x0 + (x_inc)*xinv ,y0 + (y_inc-1)*yinv ,1,color);
-//         error += 2*dy;        
-//     }    
-// }
-
-void draw_line2(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
+void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {
     
     const int dx = abs(x1 - x0);
     const int dy = abs(y1 - y0);
     
-    int       error = (dy>dx)  ? -dy : dx;
-    const bool high = (dx>=dy) ?  1  : 0;
+    int       error = (dx>dy)  ? -dx : dy;
+    const bool high = (dy>=dx) ?  1  : 0;
     const int  yinv = (y0>y1)  ? -1  : 1; 
     const int  xinv = (x0>x1)  ? -1  : 1;
 
-    const int   tie = (xinv>0 && high) || (yinv<0 && !high) ? 0 : 1;
+    const int   tie = (yinv>0 && high) || (xinv<0 && !high) ? 0 : 1;
 
-    int x_inc = 0;
-
-    for(int y_inc = 0 ; y_inc <= dy; y_inc++) { 
-
+    int y_inc = 0;
+    for(int x_inc = 0 ; x_inc <= dx; x_inc++) { 
         
-
-        while(error >= tie && x_inc <= dx) {
-            error -= 2*dy;
-            x_inc ++;
+        while(error >= tie && y_inc <= dy) {
+            if(high) draw_pixel(x0 + (x_inc)*xinv,y0 + (y_inc)*yinv ,r,color);
+            error -= 2*dx;
+            y_inc ++;
         }
-        
-        if(high)  draw_pixel(x0 + (x_inc -1 )*xinv ,y0 + (y_inc)*yinv ,1,color);
-        if(!high) draw_pixel(x0 + (x_inc    )*xinv ,y0 + (y_inc)*yinv ,1,color);
 
-        error += 2*dx;        
+        if(!high) draw_pixel(x0 + (x_inc)*xinv ,y0 + (y_inc)*yinv ,r,color);
+        else      draw_pixel(x0 + (x_inc)*xinv ,y0 + (y_inc-1)*yinv ,1,color);
+        error += 2*dy;        
     }    
 }
+
+// void draw_line2(int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t r, uint32_t color) {    
+//     const int dx = abs(x1 - x0);
+//     const int dy = abs(y1 - y0);
+    
+//     int       error = (dy>dx)  ? -dy : dx;
+//     const bool high = (dx>=dy) ?  1  : 0;
+//     const int  yinv = (y0>y1)  ? -1  : 1; 
+//     const int  xinv = (x0>x1)  ? -1  : 1;
+
+//     const int   tie = (xinv>0 && high) || (yinv<0 && !high) ? 0 : 1;
+
+//     int x_inc = 0;
+//     int x     = x0;
+
+//     for(int y_inc = 0; y_inc <= dy; y_inc++) { 
+
+//         x = x0 + (x_inc)*xinv;
+
+//         while(error >= tie && x_inc <= dx) {
+//             error -= 2*dy;
+//             x_inc ++;
+//         }
+        
+//         if(high ) x = std::max(x,x0 + (x_inc-1)*xinv);
+//         if(!high) x = x0 + (x_inc)*xinv;
+
+//         draw_pixel(x,y0 + (y_inc)*yinv ,1,color);
+        
+//         error += 2*dx;        
+//     }    
+// }
 
   //----------------//
  // Drawing Shapes //
